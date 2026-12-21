@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trip Booking Test Page</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f8; color: #222; }
+  header { background: #1f3b57; color: #fff; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; }
+  header h1 { font-size: 20px; margin: 0; }
+  .version { font-size: 14px; background: #fff; color: #1f3b57; padding: 4px 10px; border-radius: 12px; }
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 16px 20px; }
+  section { background: #fff; border: 1px solid #d5dbe1; border-radius: 6px; padding: 12px 16px; }
+  section h2 { font-size: 16px; margin: 0 0 10px; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 10px; }
+  .field { display: flex; flex-direction: column; font-size: 14px; }
+  .field input, .field select, .field textarea { margin-top: 4px; padding: 6px; font-size: 14px; }
+  .btn { padding: 7px 14px; border: 1px solid #8a99a8; background: #eef2f5; border-radius: 4px; cursor: pointer; font-size: 14px; }
+  .btn-primary { background: #2b6cb0; color: #fff; border-color: #2b6cb0; }
+  .btn-main { background: #2f855a; color: #fff; border-color: #2f855a; }
+  .switch { padding: 6px 12px; border-radius: 14px; border: 1px solid #8a99a8; background: #e2e8f0; cursor: pointer; }
+  .switch[aria-checked="true"] { background: #2f855a; color: #fff; }
+  .tabs [role="tab"] { padding: 6px 14px; border: 1px solid #8a99a8; background: #eef2f5; cursor: pointer; }
+  .tabs [role="tab"][aria-selected="true"] { background: #1f3b57; color: #fff; }
+  .tab-panel { border: 1px solid #d5dbe1; padding: 10px; margin-top: 6px; min-height: 30px; }
+  #status { grid-column: 1 / span 2; background: #e6fffa; border-color: #38b2ac; }
+  #status p { margin: 3px 0; font-size: 14px; }
+  .rates { display: flex; justify-content: space-between; }
+  .rates div { min-width: 160px; min-height: 40px; }
+  dialog { border: 1px solid #1f3b57; border-radius: 6px; padding: 16px 20px; }
+  a { color: #2b6cb0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Trip Booking Test Page</h1>
+  <span class="version">Page version: 1</span>
+</header>
+
+<main>
+  <section id="sec-search" aria-label="Section A: Search trip">
+    <h2>Section A: Search trip</h2>
+    <div class="row">
+      <label class="field" for="fromCity">From city
+        <input type="text" id="fromCity" oninput="setLine('city', 'Typed city: ' + (this.value || 'none'))">
+      </label>
+      <label class="field" for="destination">Destination
+        <select id="destination" onchange="setLine('dest', 'Selected destination: ' + (this.value || 'none'))">
+          <option value="">-- choose --</option>
+          <option value="Goa">Goa</option>
+          <option value="Jaipur">Jaipur</option>
+          <option value="Kochi">Kochi</option>
+          <option value="Shimla">Shimla</option>
+        </select>
+      </label>
+    </div>
+    <div class="row">
+      <label class="field" for="travelDate">Travel date
+        <input type="date" id="travelDate" onchange="setLine('date', 'Travel date: ' + (this.value || 'none'))">
+      </label>
+      <label class="field" for="travellers">Travellers
+        <input type="number" id="travellers" min="1" max="9" oninput="setLine('pax', 'Travellers: ' + (this.value || 'none'))">
+      </label>
+    </div>
+    <div class="row">
+        <button type="button" id="btn-search" class="btn btn-primary" onclick="act('Search')">Search Trips</button>
+        <button type="button" id="btn-clear" class="btn" onclick="clearForm()">Clear</button>
+    </div>
+  </section>
+
+  <section id="sec-options" aria-label="Section B: Options">
+    <h2>Section B: Options</h2>
+    <fieldset class="row">
+      <legend>Cabin</legend>
+      <label><input type="radio" name="cabin" value="Economy" onchange="setLine('cabin', 'Cabin: Economy')"> Economy</label>
+      <label><input type="radio" name="cabin" value="Business" onchange="setLine('cabin', 'Cabin: Business')"> Business</label>
+      <label><input type="radio" name="cabin" value="First" onchange="setLine('cabin', 'Cabin: First')"> First</label>
+    </fieldset>
+    <div class="row">
+      <label class="check"><input type="checkbox" id="insurance" onchange="setLine('ins', 'Insurance: ' + (this.checked ? 'on' : 'off'))"> Add travel insurance</label>
+    </div>
+    <div class="row">
+        <span class="switch-wrap">
+          <button type="button" role="switch" aria-checked="false" id="windowSeat" class="switch" onclick="toggleSeat(this)">Window seat</button>
+        </span>
+    </div>
+    <div class="row">
+      <label class="field" for="budget">Max budget
+        <input type="range" id="budget" min="1000" max="50000" step="1000" value="10000" oninput="setLine('budget', 'Max budget: ' + this.value)">
+      </label>
+    </div>
+  </section>
+
+  <section id="sec-tabs" aria-label="Section C: Browse">
+    <h2>Section C: Browse</h2>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tab-flights" aria-selected="true" onclick="showTab('flights', this)">Flights</button>
+      <button type="button" role="tab" id="tab-hotels" aria-selected="false" onclick="showTab('hotels', this)">Hotels</button>
+      <button type="button" role="tab" id="tab-cars" aria-selected="false" onclick="showTab('cars', this)">Cars</button>
+    </div>
+    <div class="tab-panel" id="panel" role="tabpanel">Flight deals are listed here</div>
+    <div class="row" style="margin-top:10px">
+      <button type="button" id="btn-baggage" class="btn" onclick="setLine('bag', 'Baggage: 15 kg'); act('Baggage rules')">Show baggage rules</button>
+      <button type="button" id="btn-summary" class="btn" onclick="openSummary()">Show Summary</button>
+    </div>
+  </section>
+
+  <section id="sec-booking" aria-label="Section D: Booking">
+    <h2>Section D: Booking</h2>
+    <div class="row">
+      <button type="button" id="btn-book" class="btn btn-primary" onclick="act('Book')">Book Now</button>
+      <button type="button" id="btn-quote" class="btn" onclick="setLine('quote', 'Quote ready'); act('Quote')">Get Quote</button>
+        <button type="button" id="btn-cancel-booking" class="btn" onclick="act('Cancel booking')">Cancel booking</button>
+    </div>
+    <div class="row">
+        <a href="#coupon" id="couponLink" onclick="event.preventDefault(); setLine('coupon', 'Coupon applied'); act('Coupon')">Apply coupon</a>
+    </div>
+    <div class="row">
+      <label class="field" for="requests">Special requests
+        <textarea id="requests" rows="2" cols="30" oninput="setLine('req', 'Requests: ' + (this.value || 'none'))"></textarea>
+      </label>
+    </div>
+
+  </section>
+
+  <section id="sec-rates" aria-label="Section E: Live rates">
+    <h2>Section E: Live rates</h2>
+    <div class="rates">
+      <div id="rates-left"><button type="button" id="btn-rates" class="btn" onclick="refreshRates()">Refresh Rates</button></div>
+      <div id="rates-right"></div>
+    </div>
+    <div class="row">
+      <button type="button" id="btn-switch" class="btn" onclick="switchLayout()">Switch layout</button>
+    </div>
+  </section>
+
+  <section id="status" aria-label="Status">
+    <h2>Status</h2>
+    <p id="line-last">Last action: none</p>
+    <p id="line-city">Typed city: none</p>
+    <p id="line-dest">Selected destination: none</p>
+    <p id="line-date">Travel date: none</p>
+    <p id="line-pax">Travellers: none</p>
+    <p id="line-cabin">Cabin: none</p>
+    <p id="line-ins">Insurance: off</p>
+    <p id="line-seat">Window seat: off</p>
+    <p id="line-budget">Max budget: 10000</p>
+    <p id="line-tab">Open tab panel: Flights</p>
+    <p id="line-bag">Baggage: not shown</p>
+    <p id="line-quote">Quote: none</p>
+    <p id="line-coupon">Coupon: none</p>
+    <p id="line-req">Requests: none</p>
+    <p id="line-rates">Rates refreshed: 0</p>
+  </section>
+</main>
+
+<dialog id="summaryDialog" aria-label="Trip summary">
+  <p>Trip summary: your selections are saved.</p>
+  <button type="button" id="btn-dialog-close" class="btn" onclick="closeSummary()">Close</button>
+</dialog>
+
+<script>
+  function setLine(key, text) { var el = document.getElementById('line-' + key); if (el) el.textContent = text; }
+  function act(name) { setLine('last', 'Last action: ' + name); }
+  function clearForm() {
+    document.getElementById('fromCity').value = '';
+    document.getElementById('destination').value = '';
+    setLine('city', 'Typed city: none');
+    setLine('dest', 'Selected destination: none');
+    act('Clear');
+  }
+  function toggleSeat(btn) {
+    var on = btn.getAttribute('aria-checked') !== 'true';
+    btn.setAttribute('aria-checked', on ? 'true' : 'false');
+    setLine('seat', 'Window seat: ' + (on ? 'on' : 'off'));
+    act('Window seat');
+  }
+  var panelText = { flights: 'Flight deals are listed here', hotels: 'Hotel deals are listed here', cars: 'Car rentals are listed here' };
+  var panelName = { flights: 'Flights', hotels: 'Hotels', cars: 'Cars' };
+  function showTab(key, btn) {
+    document.querySelectorAll('[role="tab"]').forEach(function (t) { t.setAttribute('aria-selected', 'false'); });
+    btn.setAttribute('aria-selected', 'true');
+    document.getElementById('panel').textContent = panelText[key];
+    setLine('tab', 'Open tab panel: ' + panelName[key]);
+    act('Tab ' + panelName[key]);
+  }
+  function openSummary() { document.getElementById('summaryDialog').showModal(); act('Summary opened'); }
+  function closeSummary() { document.getElementById('summaryDialog').close(); act('Summary closed'); }
+  var rateCount = 0;
+  function refreshRates() { rateCount++; setLine('rates', 'Rates refreshed: ' + rateCount); act('Rates'); }
+  function switchLayout() {
+    var b = document.getElementById('btn-rates');
+    if (b && b.textContent === 'Refresh Rates') {
+      b.textContent = 'Update Rates';
+      b.id = 'btn-rates-v2';
+      document.getElementById('rates-right').appendChild(b);
+    }
+    act('Layout switched');
+  }
+</script>
+</body>
+</html>
