@@ -34,17 +34,17 @@
 <body>
 <header>
   <h1>Trip Booking Test Page</h1>
-  <span class="version">Page version: 1</span>
+  <span class="version">Page version: 2</span>
 </header>
 
 <main>
   <section id="sec-search" aria-label="Section A: Search trip">
     <h2>Section A: Search trip</h2>
     <div class="row">
-      <label class="field" for="fromCity">From city
+      <label class="field" for="fromCity">Departure city
         <input type="text" id="fromCity" oninput="setLine('city', 'Typed city: ' + (this.value || 'none'))">
       </label>
-      <label class="field" for="destination">Destination
+      <label class="field" for="destination">Destination city
         <select id="destination" onchange="setLine('dest', 'Selected destination: ' + (this.value || 'none'))">
           <option value="">-- choose --</option>
           <option value="Goa">Goa</option>
@@ -63,8 +63,10 @@
       </label>
     </div>
     <div class="row">
-        <button type="button" id="btn-search" class="btn btn-primary" onclick="act('Search')">Search Trips</button>
-        <button type="button" id="btn-clear" class="btn" onclick="clearForm()">Clear</button>
+        <div class="actions-row">
+          <button type="button" id="search-go" class="btn btn-main" onclick="act('Search')">Search Trips</button>
+        </div>
+
     </div>
   </section>
 
@@ -73,16 +75,14 @@
     <fieldset class="row">
       <legend>Cabin</legend>
       <label><input type="radio" name="cabin" value="Economy" onchange="setLine('cabin', 'Cabin: Economy')"> Economy</label>
-      <label><input type="radio" name="cabin" value="Business" onchange="setLine('cabin', 'Cabin: Business')"> Business</label>
+      <label><input type="radio" name="cabin" value="Business" onchange="setLine('cabin', 'Cabin: Business')"> Business Class</label>
       <label><input type="radio" name="cabin" value="First" onchange="setLine('cabin', 'Cabin: First')"> First</label>
     </fieldset>
     <div class="row">
-      <label class="check"><input type="checkbox" id="insurance" onchange="setLine('ins', 'Insurance: ' + (this.checked ? 'on' : 'off'))"> Add travel insurance</label>
+      <label class="check"><input type="checkbox" id="insurance" onchange="setLine('ins', 'Insurance: ' + (this.checked ? 'on' : 'off'))"> Include travel insurance</label>
     </div>
     <div class="row">
-        <span class="switch-wrap">
-          <button type="button" role="switch" aria-checked="false" id="windowSeat" class="switch" onclick="toggleSeat(this)">Window seat</button>
-        </span>
+        <label class="check"><input type="checkbox" id="windowSeat" onchange="setLine('seat', 'Window seat: ' + (this.checked ? 'on' : 'off')); act('Window seat')"> Window seat</label>
     </div>
     <div class="row">
       <label class="field" for="budget">Max budget
@@ -95,7 +95,7 @@
     <h2>Section C: Browse</h2>
     <div class="tabs" role="tablist">
       <button type="button" role="tab" id="tab-flights" aria-selected="true" onclick="showTab('flights', this)">Flights</button>
-      <button type="button" role="tab" id="tab-hotels" aria-selected="false" onclick="showTab('hotels', this)">Hotels</button>
+      <button type="button" role="tab" id="tab-hotels" aria-selected="false" onclick="showTab('hotels', this)">Stays</button>
       <button type="button" role="tab" id="tab-cars" aria-selected="false" onclick="showTab('cars', this)">Cars</button>
     </div>
     <div class="tab-panel" id="panel" role="tabpanel">Flight deals are listed here</div>
@@ -108,19 +108,21 @@
   <section id="sec-booking" aria-label="Section D: Booking">
     <h2>Section D: Booking</h2>
     <div class="row">
-      <button type="button" id="btn-book" class="btn btn-primary" onclick="act('Book')">Book Now</button>
-      <button type="button" id="btn-quote" class="btn" onclick="setLine('quote', 'Quote ready'); act('Quote')">Get Quote</button>
-        <button type="button" id="btn-cancel-booking" class="btn" onclick="act('Cancel booking')">Cancel booking</button>
+      <button type="button" id="btn-book" class="btn btn-primary" onclick="act('Book')">Book Trip</button>
+      <button type="button" id="btn-quote" class="btn" onclick="setLine('quote', 'Your quote is ready'); act('Quote')">Get Quote</button>
+        <button type="button" id="btn-cancel-search" class="btn" onclick="act('Cancel search')">Cancel search</button>
     </div>
     <div class="row">
-        <a href="#coupon" id="couponLink" onclick="event.preventDefault(); setLine('coupon', 'Coupon applied'); act('Coupon')">Apply coupon</a>
+
     </div>
     <div class="row">
       <label class="field" for="requests">Special requests
         <textarea id="requests" rows="2" cols="30" oninput="setLine('req', 'Requests: ' + (this.value || 'none'))"></textarea>
       </label>
     </div>
-
+      <div class="row footer-row">
+        <button type="button" id="btn-clear" class="btn" onclick="clearForm()">Clear</button>
+      </div>
   </section>
 
   <section id="sec-rates" aria-label="Section E: Live rates">
@@ -156,7 +158,7 @@
 
 <dialog id="summaryDialog" aria-label="Trip summary">
   <p>Trip summary: your selections are saved.</p>
-  <button type="button" id="btn-dialog-close" class="btn" onclick="closeSummary()">Close</button>
+  <button type="button" id="btn-dialog-close" class="btn" onclick="closeSummary()">Done</button>
 </dialog>
 
 <script>
